@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../stylesheets/style.css">
+    <title>01-12-26</title>
+</head>
+<body>
+    <a href="../index.html">Go back</a>
+
+    <p>Good news, we have figured out the form submission problem yesterday and layout for both café and accommodation.</p>
+    <p>I have been having internet connection problems from my home wi-fi for some time now. I wanna learn more about how to use Linux terminal and how does internet connection work in order to solve this problem. At this moment I just use a simple bash script that I manually run every time I connect to the home wi-fi.</p>
+    <pre>
+    <code>
+#!/usr/bin/env bash
+
+while true; do
+    date +%H:%M:%S
+
+    if nmcli -t -f STATE,CONNECTION dev | grep -q "^connected:[name of my wifi]"; then
+        echo "Connected..."
+    else
+        echo "Disconnected - Attempting hang save..."
+        echo "Turning off wi-fi..."
+        nmcli device disconnect wlp1s0 2>/dev/null
+        sleep 3
+        echo "Turning on wi-fi..."
+        nmcli connection up "[name of my wifi]"
+    fi
+
+    sleep 1
+done
+    </code>
+    </pre>
+    <p>I am not even going to pretend like I understand what does this mean, Gemini wrote this for me. I am able to read it, but how does it work exactly, I have no idea. And it kinda makes me mad, I generated it when I was frustrated and I just wanted a quick solution that I just don't have to worry about it. The problem is it doesn't work all the time and sometimes I still have to manually turn the wi-fi back on, since it can get stuck on connecting and never does anything else. I wanna try to work on that in the future.</p>
+    <p>Got also a nice looking sky this morning.</p>
+    <img src="../images/01-12-26/beautiful-morning-sky.webp" alt="Beautiful morning sky in forn of the café">
+    <p>I do not know what I will try to do today, a little bit of everything I suppose. No goals for today.</p>
+</body>
+</html>
