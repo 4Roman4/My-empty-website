@@ -3,3 +3,16 @@ img {
     max-width: 480px;
     width: 100vw;
 }
+
+a {
+    color: #0000FF;
+}
+
+a:hover, a:active {
+    color: #FF0000;
+}
+
+.time-stamp {
+    font-size: x-small;
+    font-style: italic;
+}

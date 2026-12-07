@@ -4,38 +4,65 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="./stylesheets/style.css">
     <title>My empty website</title>
 </head>
 <body>
     <h1>My empty website</h1>
     <h2>All entries</h2>
     <p><i>Entries are set as "day-month-year".</i></p>
-    <ul id="entry_list">
-        <li><a href="./entries/06-12-26.html">06-12-26</a></li>
-        <li><a href="./entries/05-12-26.html">05-12-26</a></li>
-        <li><a href="./entries/04-12-26.html">04-12-26</a></li>
-        <li><a href="./entries/03-12-26.html">03-12-26</a></li>
-        <li><a href="./entries/02-12-26.html">02-12-26</a></li>
-        <li><a href="./entries/01-12-26.html">01-12-26</a></li>
-        <li><a href="./entries/30-11-26.html">30-11-26</a></li>
-        <li><a href="./entries/29-11-26.html">29-11-26</a></li>
-        <li><a href="./entries/28-11-26.html">28-11-26</a></li>
-        <li><a href="./entries/27-11-26.html">27-11-26</a></li>
-        <li><a href="./entries/26-11-26.html">26-11-26</a></li>
-        <li><a href="./entries/25-11-26.html">25-11-26</a></li>
-        <li><a href="./entries/24-11-26.html">24-11-26</a></li>
-        <li><a href="./entries/23-11-26.html">23-11-26</a></li>
-        <li><a href="./entries/22-11-26 (2).html">22-11-26 (2)</a></li>
-        <li><a href="./entries/22-11-26.html">22-11-26</a></li>
-    </ul>
+    <ul id="entry_list"></ul>
     <hr>
     <p><i>Roman Pokorný, <span id="current_year"></span></i></p>
+    
     <script>
+        // Get year
         let current_year = document.getElementById("current_year");
 
         const date = new Date();
         let year = date.getFullYear();
         current_year.innerHTML = year;
+
+        /*
+            Getting entries
+        */
+       const list = document.getElementById("entry_list");
+       const loading = document.createElement("p");
+       loading.textContent = "Loading...";
+       list.appendChild(loading);
+
+        // Sorting algorithm
+        function entry_date(entry)
+        {
+            const parts = entry.replace(".html", "").split("-");
+            const year_month_day = parts[2] + parts[1] + parts[0];
+            return Number(year_month_day);
+        }
+
+        // Fill entries
+        async function load_entries()
+        {
+            const response = await fetch("https://api.github.com/repos/4Roman4/My-empty-website/contents/entries");
+            const entries = await response.json();
+            entries.sort((a, b) => entry_date(b.name) - entry_date(a.name));
+
+            // Adding entries to the list
+            for (const entry of entries)
+            {
+                const list_tag = document.createElement("li");
+                const list_entry = document.createElement("a");
+                const name = entry.name.replace(".html", "");
+
+                list_entry.href = `./entries/${name}.html`;
+                list_entry.textContent = `${name}`;
+                list_tag.appendChild(list_entry);
+                list.appendChild(list_tag);
+            }
+
+            list.removeChild(loading);
+        }
+
+        load_entries();
     </script>
 </body>
 </html>
