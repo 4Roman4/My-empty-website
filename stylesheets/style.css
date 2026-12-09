@@ -12,6 +12,10 @@ a:hover, a:active {
     color: #FF0000;
 }
 
+pre, code {
+    width: 100vw;
+}
+
 .time-stamp {
     font-size: x-small;
     font-style: italic;

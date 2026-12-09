@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../stylesheets/style.css">
+    <title>07-12-26 (2)</title>
+</head>
+<body>
+    <a href="../index.html">Go back</a>
+
+    <h1>Explaining the automatization of the front entry list</h1>
+    <p>Up until now I had to manually add each entry page on the front site everytime I created one. Since I thought this approach would be quite painful down the line, I have decided to implement a simple system for sorting and adding entries to the front page.</p>
+    <p>And no, I did not think of this approach myself, I asked Gemini for help, because I am still unfimiliar with many JavaScript concepts, like <code>fetch()</code> for example...</p>
+
+    <h2>So how do you actually do it?</h2>
+    <p>Because I have been learning C for the past month or two with CS50, I understand that some programming languages are able to scan your computer or a specific path and obtain some sort of access to the files on the said path. However, JavaScript doesn't work like that—it's first and foremost a website programming language. It can't just scan my repository folder like that, that would most likely be a big security risk.</p>
+    <p>One way that JavaScript could read the contents of the "entries" folder would be to use a JSON file, because JavaScript can easily work with those. It is essentially just an object list that was turned into a string. But that would mean that I would have to manually update the JSON file myself every time I add a new entry, if I were to choose to not automate this process as well. That would actually be a could C project practice, I might try that in the future.</p>
+    <p>So, another way that I decided to persue was to simply take the entries from the GitHub repository and then display them on the front page. I am simply going to ask my own GitHub repository to recieve the folder with entries, I'll then grab the names and create a simple hyperlink for them into the unordered list.</p>
+
+    <h2>Setup</h2>
+    <p>Because I don't want the user to look at just the empty page while the entries are loading, I first put a simple paragraph text "Loading" into the unordered list:</p>
+    <pre><code>
+const list = document.getElementById("entry_list");
+
+const <span style="color: #FF0000;">loading</span> = document.createElement("p");
+<span style="color: #FF0000;">loading</span>.textContent = "Loading...";
+list.appendChild(<span style="color: #FF0000;">loading</span>);
+    </code></pre>
+    <p>Before I load the entries, I need a way to sort them first. If I were to simply <code>.sort()</code> the list by the name, the entries would not go in the chronological I want. I want them to be sorted by date, and Gemini helped me learn a simple trick on how to achieve that.</p>
+
+    <h2>"entry_date(entry)" function</h2>
+    <p>To work with the entries, I first declare a function called <code style="color: #00b3ff;">entry_date</code> function and set <code style="color: #9b719c;">entry</code> as a parameter. The <code style="color: #9b719c;">entry</code> parameter is the returned object from the <code>fetch</code> function that will be used later.</p>
+    <pre><code>
+function <span style="color: #00b3ff;">entry_date</span>(<span style="color: #9b719c;">entry</span>)
+{
+    ...
+}
+    </code></pre>
+    <p>Inside this function I declare three variables:</p>
+    <ol>
+        <li>
+            <code>const <span style="color: #FF0000;">parts</span> = <span style="color: #9b719c;">entry</span>.replace(".html", "").split("-");</code>
+        </li>
+        <p>This variable takes its name, removes the <code>.html</code> appendix at the end and splits its name into array with the "-" separator.</p>
+        <li>
+            <code>const <span style="color: #0000FF;">year</span> = String(parseInt(<span style="color: #FF0000;">parts</span>[2], 10));</code>
+        </li>
+        <p>In this case, I didn't know that <code>parseInt</code> function can accept two parameters, so I checked the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">Mozilla documentation for <code>parseInt</code></a> and I learned that you can specify how do you want the number to be transformed. The <code>10</code> parameter signifies that the output should strict to the base-10 numbering system. That is to ensure that the function is going to output zeros where they have to be (like "07" for example and not just "7").</p>
+        <p>Putting the year into separate variable like that also helps with duplicate or more entries on the same day. The <code>parseInt</code> function reads the input from left to right. If it encounters a character that isn't a number, it'll stop and return a <code>NaN</code> value. However, it'll still process the output and return back <code>26</code> in this case. And because JavaScript is JavaScript and it uses it's own sorting algorithm under the hood, I can enter many entries on the same day and they'll still keep together. JavaScript will know that these entries are related.</p>
+        <li>
+            <code>const <span style="color: #009a00;">year_month_day</span> = <span style="color: #0000FF;">year</span> + <span style="color: #FF0000;">parts</span>[1] + <span style="color: #FF0000;">parts</span>[0];</code>
+        </li>
+        <p>Finally, I take the converted year, the month array block and the day array block and I simply put them together. Because all of these values are strings, they are going to connect together no problemo.</p>
+        <p>All that's left is to return the final value back as a number:</p>
+    </ol>
+    <pre><code>
+// Sorting algorithm
+function entry_date(entry)
+{
+    const parts = entry.replace(".html", "").split("-");
+    const year = String(parseInt(parts[2], 10));
+    const year_month_day = year + parts[1] + parts[0];
+    return Number(year_month_day);
+}
+    </code></pre>
+
+    <h2>"load_entries()" function</h2>
+    <p>Now that I have some sort of a sorting algorithm for the entries to appear by newest, I can go ahead and tackle how to actually get those entries in the first place.</p>
+    <p>In order to do that, I had to learn what an <code>async</code> function is. To put it simply, in this case at least, the <code>async</code> function is going to work while the rest of the website is going to work on it's own.</p>
+    <p>If you'd like a bit more detailed response—the website is being read from top to bottom. The entry list sits in the middle. If I were to use the function just as it is, the website would first load the header, then the text and when it encounters the <code>ul</code> tag with id <code>entry_list</code>, JavaScript would kick in and start doing it's job. However, if it were to load for let's say 1 minute, because someone has a very slow internet speed, the rest of the page would not load. Only after the function would be done the rest of the page would load as well.</p>
+    <p>The <code>async</code> function basically is a promise that this will be returned back and in the meantime the rest of the page can work as it is.</p>
+    <p>This is how do you declare an <code>async</code> function:</p>
+    <pre><code>
+<span style="color: #FF0000;">async</span> function load_entries()
+{
+    // Simple...
+}
+    </code></pre>
+
+    <h3>Getting the entries</h3>
+    <p>In order to use an <span style="color: #FF0000;">async</span> function effectively, we also have to use parameter called <code style="color: #0000FF;">await</code>. The <code style="color: #0000FF;">await</code> keyword is practically a stop sign or like a pedestrian traffic light. It starts with red and only after the following line or block of code is executed properly the <code style="color: #0000FF;">await</code> will turn green and allow code to work further.</p>
+    <p>This is how it works:</p>
+    <ol>
+        <li>
+            <code>const response = <span style="color: #0000FF;">await</span> <span style="color: #9b719c;">fetch</span>("https://api.github.com/repos/4Roman4/My-empty-website/contents/entries");</code>
+        </li>
+        <p>So, here I am declaring a new variable called <code>response</code>, which includes a <code style="color: #9b719c;">fetch</code> function, which is used for API calls. In this case I am asking the <code style="color: #9b719c;">fetch</code> function to return to me the contents of my own repository, specifically the contents of a folder called "entries", where I store all of my daily entries (obviously). And because I have included the <code style="color: #0000FF;">await</code> parameter, the code inside the function will not continue until this line of code is processed and the <code>response</code> variable isn't going to contain the returned object.</p>
+        <li>
+            <code>const entries = <span style="color: #0000FF;">await</span> response.<span style="color: #f58c14;">json()</span>;</code>
+        </li>
+        <p>Here I declare another variable called <code>entries</code> and I ask the <code>response</code> variable to turn the recieved content into a JSON file with <code style="color: #f58c14;">json()</code> attribute. And, again, I <code style="color: #0000FF;">await</code> the response and I move forward only when it's done its job.</p>
+        <li>
+            <code>entries.sort((<span style="color: #0000FF;">a</span>, <span style="color: #FF0000;">b</span>) => <span style="font-weight: 800;">entry_date</span>(<span style="color: #FF0000;">b</span>.name) - <span style="font-weight: 800;">entry_date</span>(<span style="color: #0000FF;">a</span>.name));</code>
+        </li>
+        <p>If you recall, before this function I created another function called <code>entry_date(entry)</code>. This is the part where it's going to be useful.</p>
+        <p>This is a simple and relatively popular formula that will ensure the list is going to be sorted from the biggest to the lowest. For example—let's say we have two entries, one from the 7th and one from the 8th. The name of the entries, as they are saved as an HTML file, is going to be <code>"07-12-26"</code> and <code>"08-12-26"</code>. If you recall, the <code>entry_date</code> function splits the <code>entry</code> parameter by the dashes and switches their position so that the first number represents current year, the second is the month and the last is the day. In this example, the returned value would be <code>261207</code> and <code>261208</code>. Now, the returned list of entries from the variable <code>entries</code> includes the files sorted alphabetically, because that is the way files and directories are sorted in the GitHub repository. The <code>sort</code> function takes two parameters, which in this case are the <code>261207</code> as <code>a</code> and <code>261208</code> as <code>b</code> values and basically says: "Take the two values and sort them only when <code>b</code> is higher than <code>a</code>." So let's try it, if we subtract <code>261208</code> by <code>261207</code>, the returned value is <code>1</code>. If we were to do the opposite and subtract <code>261207</code> by <code>261208</code>, the returned value would be <code>-1</code>. Because <code>1</code> is bigger than <code>-1</code>, it deserves to go first in line.</p>
+        <p>And with that, this is the setup for sorting entries by the newest.</p>
+    </ol>
+    <pre><code>
+// Fill entries
+async function load_entries()
+{
+    const response = await fetch("[API path to the entries]");
+    const entries = await response.json();
+    entries.sort((a, b) => entry_date(b.name) - entry_date(a.name));
+
+    ...
+}
+    </code></pre>
+
+    <h3>Adding entries to the list</h3>
+    <p>Thankfully, this step is a bit easier to understand. It's basically a simple loop that goes over the sorted entry list of <code>entries</code> and puts it into the <code>&lt;ul&gt;</code> tag with id <code>entry_list</code>.</p>
+    <pre><code>
+// Adding entries to the list
+for (const <span style="color: #FF0000;">entry</span> of entries)
+{
+    const <span style="color: purple;">list_tag</span> = document.createElement("li");
+    const <span style="color: #0000FF">list_entry</span> = document.createElement("a");
+    const <span style="color: #009a00">name</span> = <span style="color: #FF0000;">entry</span>.name.replace(".html", "");
+
+    <span style="color: #0000FF">list_entry</span>.href = `./entries/${<span style="color: #009a00">name</span>}.html`;
+    <span style="color: #0000FF">list_entry</span>.textContent = `${<span style="color: #009a00">name</span>}`;
+    <span style="color: purple;">list_tag</span>.appendChild(<span style="color: #0000FF">list_entry</span>);
+    list.appendChild(<span style="color: purple;">list_tag</span>);
+}
+    </code></pre>
+    <p>The last step of the function is very simple—I just remove the added <code>&lt;p&gt;</code> tag "Loading..." because at that time the list is loaded correctly:</p>
+    <pre><code>
+list.removeChild(loading);
+    </code></pre>
+    <p>After all of that I can call the <code>load_entries</code> function itself and let the page process itself. That way, I won't have to constantly update the front page whenever I create a new entry and it reduces the risk of me including an entry incorrectly (in case I won't set up the <code>href</code> tag correctly).</p>
+
+    <h2>And that's about it!</h2>
+    <button onclick="copy_code()">Copy to clipboard</button>
+    <pre><code>
+/*
+    Getting entries
+*/
+const list = document.getElementById("entry_list");
+const loading = document.createElement("p");
+loading.textContent = "Loading...";
+list.appendChild(loading);
+
+// Sorting algorithm
+function entry_date(entry)
+{
+    const parts = entry.replace(".html", "").split("-");
+    const year = String(parseInt(parts[2], 10));
+    const year_month_day = year + parts[1] + parts[0];
+    return Number(year_month_day);
+}
+
+// Fill entries
+async function load_entries()
+{
+    const response = await fetch(" *Your API call* ");
+    const entries = await response.json();
+    entries.sort((a, b) => entry_date(b.name) - entry_date(a.name));
+
+    // Adding entries to the list
+    for (const entry of entries)
+    {
+        const list_tag = document.createElement("li");
+        const list_entry = document.createElement("a");
+        const name = entry.name.replace(".html", "");
+
+        list_entry.href = `./entries/${name}.html`;
+        list_entry.textContent = `${name}`;
+        list_tag.appendChild(list_entry);
+        list.appendChild(list_tag);
+    }
+
+    list.removeChild(loading);
+}
+
+load_entries();
+    </code></pre>
+    <hr>
+    <p>Overall, the implementation was easier than I thought. I had fun learning about <code>async</code> function and <code>await</code> keyword and I think I have learned something new. Now I don't have to worry about implementations of my own entries, which is pretty cool.</p>
+    <p>Again, I did not think all of this on my own, Gemini taught me how to proceed with this task. Sometimes I try to use him as a teacher, but I don't like it, because we can't treat each other as human. He doesn't see me as a person, but rather as another dull user. There's something human about learning that I cherrish a lot and I appreciate that I have options to learn such topics on my own.</p>
+
+    <script src="../misc/time-stamp.js"></script>
+    <script>
+        async function copy_code()
+        {
+            const response = await fetch("../misc/07-12-26/function-script.txt");
+            const code = await response.text();
+            await navigator.clipboard.writeText(code);
+            alert("Code copied");
+        }
+    </script>
+</body>
+</html>

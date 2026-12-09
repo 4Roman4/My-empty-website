@@ -1,0 +1,41 @@
+/*
+    Getting entries
+*/
+const list = document.getElementById("entry_list");
+const loading = document.createElement("p");
+loading.textContent = "Loading...";
+list.appendChild(loading);
+
+// Sorting algorithm
+function entry_date(entry)
+{
+    const parts = entry.replace(".html", "").split("-");
+    const year = String(parseInt(parts[2], 10));
+    const year_month_day = year + parts[1] + parts[0];
+    return Number(year_month_day);
+}
+
+// Fill entries
+async function load_entries()
+{
+    const response = await fetch(" *Your API call* ");
+    const entries = await response.json();
+    entries.sort((a, b) => entry_date(b.name) - entry_date(a.name));
+
+    // Adding entries to the list
+    for (const entry of entries)
+    {
+        const list_tag = document.createElement("li");
+        const list_entry = document.createElement("a");
+        const name = entry.name.replace(".html", "");
+
+        list_entry.href = `./entries/${name}.html`;
+        list_entry.textContent = `${name}`;
+        list_tag.appendChild(list_entry);
+        list.appendChild(list_tag);
+    }
+
+    list.removeChild(loading);
+}
+
+load_entries();
