@@ -16,7 +16,27 @@ pre, code {
     width: 100vw;
 }
 
+/* Special functions */
 .time-stamp {
-    font-size: x-small;
+    font-size: 0.75rem;
     font-style: italic;
+}
+.mood-stamp {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+
+    box-sizing: border-box;
+    padding: 4px 16px;
+    border: 1px solid rgb(222, 222, 222);
+    border-radius: 4px;
+    width: max-content;
+
+    font-size: 0.75rem;
+    font-style: italic;
+}
+.mood-stamp img {
+    width: 1rem;
+    height: 1rem;
 }
