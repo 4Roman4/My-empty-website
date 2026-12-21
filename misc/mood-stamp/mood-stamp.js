@@ -30,7 +30,7 @@ const emoticons =
     ["sad", "shake", "skype", "sleepy", "smile", "smirk", "smoke", "speechless", "star", "sun", "surprised", "swear", "sweat"],
     ["talk", "think", "time", "tmi", "toivo", "tongueout"],
     ["NULL"],
-    ["NULL"]
+    ["NULL"],
     ["wait", "wasntme", "whew", "wink", "wonder", "worry"],
     ["NULL"],
     ["yawn"],
@@ -88,6 +88,7 @@ for (const track of tracks)
         {
             if (emoticon_base === track.innerHTML)
             {
+                console.log("Found emoticon");
                 emoticon = emoticon_base;
                 break;
             }
@@ -97,7 +98,7 @@ for (const track of tracks)
     // Creating
     if (emoticon === "???")
     {
-        track.innerHTML = emoticon;
+        track.innerHTML = `Mood: ${emoticon}`;
     }
     else
     {
