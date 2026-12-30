@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../stylesheets/style.css">
+    <title>30-12-26</title>
+</head>
+<body>
+    <a href="../index.html">Go back</a>
+
+    <p>My best friend bought <a href="https://store.steampowered.com/app/1374490/RuneScape_Dragonwilds/">RuneScape Dragonwilds</a> and he seems to enjoy it. Bought it and will try it later as well.</p>
+    <img src="../images/30-12-26/friend-playing-runescape-dragonwilds.webp" alt="Friend playing RuneScape Dragonwilds">
+    <p>His grandma came in and offer us kebab, that was really cool. She seems to be doing fine. Her husband and my best friend's grandpa passed away at the start of this month and so it's nice to see her smile.</p>
+    <p>Yesterday I managed to implement a function to draw a map for the user to see where he is, which is really cool.</p>
+    <img src="../images/30-12-26/my-render-of-the-adventure-map.webp" alt="My render of the adventure map for my C project">
+    <p>I really struggled with creating the map, but it turned out I am just an idiot. I asked AI (without giving me the answer right away) what the fuck was I doing wrong, because I was trying to check Stack Overflow and other blogs about my problem, but I just couldn't solve it. Turns out that in order to create a 2D matrix in C you need to declare two brackets instead of one and assign their size already:</p>
+    <ul>
+        <li>My original rendition: <code>my_2d_array[];</code></li>
+        <li>The correct approach: <code>my_2d_array[5][5];</code></li>
+    </ul>
+    <p>I originally planned to use structs, but I decided to go with simple characters and integers and now I don't know if I should refactor the code again to include them or just say 'fuck it' and go with what I have right now. Maybe I will create a branch and try it there when I will be done with it I guess.</p>
+    <p>At any rate, I am happy with the progress I have made and I am proud of what I have made on my own so far. Now I will think about creating locked door that the character has to unlock with a keay. And in order to do that I need to think about how to implement an inventory and how to store shit. I am thinking of creating a very simple linked list for that. I will update later about my progress.</p>
+    <span class="mood-stamp">bandit</span>
+    <p class="time-stamp">1:35 PM</p>
+
+    <script src="../misc/time-stamp.js"></script>
+    <script src="../misc/mood-stamp/mood-stamp.js"></script>
+</body>
+</html>
